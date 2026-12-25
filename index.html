@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111713">
+<meta name="description" content="A living experiment in making the web a little better, one day at a time.">
+<title>Best Website — an experiment in better</title>
+<style>
+:root{color-scheme:dark;--bg:#111713;--panel:#1b251f;--paper:#e8eadb;--muted:#a7b7a9;--accent:#d7ed78;--line:#39483d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+.wrap{max-width:1160px;margin:auto;padding:0 clamp(20px,5vw,70px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:26px 0;border-bottom:1px solid var(--line);gap:18px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em}.mark{width:32px;height:32px;border:1px solid var(--accent);display:grid;place-items:center;border-radius:50%;color:var(--accent);font-size:23px}
+.tag,.label{font:600 .72rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}.tag{white-space:nowrap}.dot{display:inline-block;width:8px;height:8px;border-radius:100%;background:var(--accent);margin-right:8px}
+.hero{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(25px,5vw,72px);align-items:center;padding:clamp(48px,8vw,102px) 0 56px}
+h1,h2,p{margin:0}h1{font-size:clamp(3.1rem,7vw,6.1rem);line-height:.94;letter-spacing:-.075em;margin:18px 0 24px;font-weight:850}h1 em{font-family:Georgia,serif;font-weight:normal;color:var(--accent)}.lede{font-size:clamp(1.06rem,2vw,1.25rem);color:var(--muted);max-width:33rem}
+.hero-note{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted);margin-top:32px}.rule{width:30px;height:1px;background:var(--accent)}
+.lab{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#152019;box-shadow:0 20px 60px #0003}
+.lab-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;color:var(--muted);font:600 .7rem ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+canvas{display:block;width:100%;aspect-ratio:1.12;background:#152019}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:15px 16px;align-items:center;border-top:1px solid var(--line)}
+button{font:600 .85rem system-ui;color:var(--paper);background:transparent;border:1px solid #61725f;padding:10px 14px;border-radius:8px;cursor:pointer}button:hover{background:#354638}button.primary{background:var(--accent);color:#172216;border-color:var(--accent)}button.primary:hover{background:#e5f3a8}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.lab-note{padding:0 18px 16px;color:var(--muted);font-size:.77rem}#seed{margin-left:auto;font:500 .72rem ui-monospace,monospace;color:var(--muted)}
+.section{border-top:1px solid var(--line);padding:36px 0 56px}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin-bottom:22px}h2{font-size:clamp(1.65rem,3.5vw,2.55rem);letter-spacing:-.05em}.log{list-style:none;padding:0;margin:0}.entry{display:grid;grid-template-columns:106px 1fr;gap:22px;border-top:1px solid var(--line);padding:24px 0}.entry time{color:var(--accent);font:600 .75rem ui-monospace,monospace}.entry h3{font-size:1.15rem;margin:0 0 4px}.entry p{color:var(--muted);max-width:650px}.entry .number{display:block;color:var(--muted);font-size:.65rem;margin-top:6px}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}a{color:var(--accent);text-underline-offset:4px}
+@media(max-width:750px){.hero{grid-template-columns:1fr;gap:32px;padding-top:46px}.lab{max-width:580px}.tag{font-size:.62rem}.entry{grid-template-columns:82px 1fr;gap:12px}.section-head{align-items:start;flex-direction:column;gap:3px}h1{max-width:650px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><span class="mark" aria-hidden="true">✳</span> Best Website</div><div class="tag"><span class="dot" aria-hidden="true"></span>Always in progress</div></header>
+<main>
+<section class="hero" aria-labelledby="headline">
+<div><div class="label">An open-ended internet experiment / 001</div><h1 id="headline">Better by <em>degrees.</em></h1><p class="lede">What if a website got a little more interesting every single day? This is a place for tiny inventions, unexpected discoveries, and the joy of making things.</p><p class="hero-note"><span class="rule"></span> Started on Christmas Day, 2026.</p></div>
+<div class="lab"><div class="lab-head"><span>Experiment 01 — Orbit garden</span><span aria-hidden="true">✦</span></div>
+<canvas id="garden" width="560" height="500" role="img" aria-label="A generative illustration of luminous elliptical orbits around a central star.">A luminous orbit illustration.</canvas>
+<div class="controls"><button type="button" class="primary" id="shuffle">New universe</button><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="save">Save PNG</button><span id="seed" aria-live="polite">#1225</span></div>
+<p class="lab-note">Every seed grows a different constellation. Save one you like.</p></div>
+</section>
+<section class="section" aria-labelledby="log-title"><div class="section-head"><h2 id="log-title">Made a little better.</h2><div class="label">The daily record</div></div>
+<ol class="log" id="changelog">
+<li class="entry"><time datetime="2026-12-25">25 DEC 2026<span class="number">DAY 001</span></time><div><h3>Hello, universe.</h3><p>From an empty repository to a living website. The first experiment is a tiny generative orbit garden, with endless variations you can pause and save.</p></div></li>
+</ol></section>
+</main>
+<footer><span>Made for curious people. No accounts, ads or tracking.</span><a href="https://github.com/fffej/Best-website">View the source on GitHub ↗</a></footer>
+</div>
+<script>
+"use strict";
+const canvas=document.getElementById("garden"),ctx=canvas.getContext("2d");
+const seedText=document.getElementById("seed"),pauseButton=document.getElementById("pause");
+const palettes=[["#d9f780","#85bfb0","#ffc889"],["#f5c2f3","#a9afff","#f5db8e"],["#abdfff","#6bd5cb","#e3ffd2"],["#ffa981","#f1e28e","#df9eff"]];
+let seed=1225,paused=matchMedia("(prefers-reduced-motion: reduce)").matches,phase=0,frame=0,previous=0,orbits=[],stars=[],colors=palettes[0];
+function rng(n){return function(){n=(Math.imul(1664525,n)+1013904223)>>>0;return n/4294967296;}}
+function generate(){const rand=rng(seed);colors=palettes[Math.floor(rand()*palettes.length)];orbits=Array.from({length:25},(_,i)=>({r:37+i*7.1,ratio:.27+rand()*.51,rot:rand()*Math.PI,offset:rand()*Math.PI*2,speed:(.2+rand()*.5)*(i%2?1:-1),size:1.2+rand()*2.4,color:colors[i%3]}));stars=Array.from({length:135},()=>({x:rand()*560,y:rand()*500,r:.4+rand()*1.2,a:.15+rand()*.6}));seedText.textContent="#"+seed.toString(16).toUpperCase().padStart(4,"0");phase=0;draw();}
+function draw(){if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.fillStyle="#142019";ctx.fillRect(0,0,w,h);const halo=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,220);halo.addColorStop(0,"#43513a");halo.addColorStop(1,"#142019");ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);for(const star of stars){ctx.globalAlpha=star.a;ctx.fillStyle="#cfdfca";ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.save();ctx.translate(w/2,h/2);for(const o of orbits){ctx.save();ctx.rotate(o.rot);ctx.strokeStyle=o.color;ctx.globalAlpha=.20;ctx.lineWidth=.75;ctx.beginPath();ctx.ellipse(0,0,o.r,o.r*o.ratio,0,0,Math.PI*2);ctx.stroke();const angle=o.offset+phase*o.speed;ctx.globalAlpha=.94;ctx.fillStyle=o.color;ctx.shadowColor=o.color;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(Math.cos(angle)*o.r,Math.sin(angle)*o.r*o.ratio,o.size,0,Math.PI*2);ctx.fill();ctx.restore();}ctx.fillStyle=colors[0];ctx.shadowColor=colors[0];ctx.shadowBlur=25;ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.restore();}
+function tick(now){if(paused){frame=0;return;}if(previous)phase+=Math.min((now-previous)/1000,.05);previous=now;draw();frame=requestAnimationFrame(tick);}
+function sync(){pauseButton.textContent=paused?"Play":"Pause";pauseButton.setAttribute("aria-pressed",String(paused));if(paused){cancelAnimationFrame(frame);frame=0;}else if(!frame){previous=0;frame=requestAnimationFrame(tick);}}
+document.getElementById("shuffle").addEventListener("click",()=>{const old=seed;do{seed=Math.floor(Math.random()*0xffffff);}while(seed===old);generate();});
+pauseButton.addEventListener("click",()=>{paused=!paused;sync();});
+document.getElementById("save").addEventListener("click",()=>{const link=document.createElement("a");link.download="orbit-garden-"+seed.toString(16)+".png";link.href=canvas.toDataURL("image/png");link.click();});
+generate();sync();
+</script>
+</body>
+</html>
