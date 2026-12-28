@@ -30,7 +30,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 /* Experiment 02: the living grid */
 .experiment-jump{margin-top:20px;display:inline-flex;align-items:center;gap:9px;color:var(--accent);border-color:var(--line);font-size:.88rem}
 .life-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,42px);align-items:start}
-.life-board{background:#111a18;aspect-ratio:1.6;cursor:crosshair;touch-action:manipulation;outline-offset:-3px}
+.life-board{background:#111a18;aspect-ratio:1.6;cursor:crosshair;touch-action:pan-y pinch-zoom;outline-offset:-3px}
 .life-board:focus-visible{outline:3px solid var(--accent)}
 .life-copy{padding:8px 0}.life-copy p{color:var(--muted);margin:0 0 14px;max-width:35ch}.life-copy strong{color:var(--paper)}
 .life-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;border-top:1px solid var(--line)}
@@ -39,6 +39,17 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 .life-stats{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;padding:13px 16px;border-top:1px solid var(--line);font:600 .78rem ui-monospace,monospace;color:var(--muted)}.life-stats strong{color:var(--accent)}
 .life-hint{color:var(--muted);font-size:.8rem;padding:0 16px 14px}
 .life-copy .label{color:var(--accent);margin-bottom:10px}
+.zoom-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+.zoom-toolbar button,.zoom-nav button{min-height:44px}.zoom-toolbar span{color:var(--muted);font-size:.78rem}
+.zoom-panel{padding:12px 16px 16px;border-top:1px solid var(--line);background:#18251e}
+.zoom-panel[hidden]{display:none}
+.zoom-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;color:var(--accent);font:600 .76rem ui-monospace,monospace}
+.zoom-canvas{width:min(100%,360px);aspect-ratio:1.5;margin:auto;border:1px solid #66795f;border-radius:7px;cursor:crosshair;touch-action:pan-y pinch-zoom;outline-offset:3px}
+.zoom-canvas:focus-visible{outline:3px solid var(--accent)}
+.zoom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.zoom-nav button{padding:8px 4px}.zoom-nav button:disabled{opacity:.35;cursor:default;background:transparent}
+.zoom-panel p{font-size:.77rem;color:var(--muted);margin-top:10px}
+@media(max-width:360px){.zoom-panel{padding:12px 10px}.zoom-nav button{font-size:.74rem}.brand{font-size:.85rem;gap:7px}header{gap:8px}.tag{white-space:normal;text-align:right}}
 @media(max-width:750px){.life-layout{grid-template-columns:1fr}.life-copy p{max-width:100%}.life-copy{padding:0}.life-layout .lab{max-width:none}}
 </style>
 </head>
@@ -47,7 +58,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 <header><div class="brand"><span class="mark" aria-hidden="true">✳</span> Best Website</div><div class="tag"><span class="dot" aria-hidden="true"></span>Always in progress</div></header>
 <main>
 <section class="hero" aria-labelledby="headline">
-<div><div class="label">An open-ended internet experiment / 003</div><h1 id="headline">Better by <em>degrees.</em></h1><p class="lede">What if a website got a little more interesting every single day? This is a place for tiny inventions, unexpected discoveries, and the joy of making things.</p><p class="hero-note"><span class="rule"></span> Started on Christmas Day, 2026.</p><button class="experiment-jump" id="life-jump" type="button">Try the living grid <span aria-hidden="true">↓</span></button></div>
+<div><div class="label">An open-ended internet experiment / 004</div><h1 id="headline">Better by <em>degrees.</em></h1><p class="lede">What if a website got a little more interesting every single day? This is a place for tiny inventions, unexpected discoveries, and the joy of making things.</p><p class="hero-note"><span class="rule"></span> Started on Christmas Day, 2026.</p><button class="experiment-jump" id="life-jump" type="button">Try the living grid <span aria-hidden="true">↓</span></button></div>
 <div class="lab"><div class="lab-head"><span>Experiment 01 — Orbit garden</span><span aria-hidden="true">✦</span></div>
 <canvas id="garden" width="560" height="500" role="img" aria-label="A generative illustration of luminous elliptical orbits around a central star.">A luminous orbit illustration.</canvas>
 <div class="controls"><button type="button" class="primary" id="shuffle">New universe</button><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="save">Save PNG</button><button type="button" id="share">Share link</button><span id="seed" aria-live="polite">#1225</span></div>
@@ -60,6 +71,13 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
     <div class="lab">
       <div class="lab-head"><span>Conway’s Game of Life</span><span aria-hidden="true">▦</span></div>
       <canvas id="life-board" class="life-board" width="640" height="400" tabindex="0" aria-label="Interactive cellular automaton. Click a cell to toggle it. With the board focused, arrow keys move the cursor and space toggles a cell." aria-describedby="life-hint">A 32 by 20 cellular automaton grid.</canvas>
+      <div class="zoom-toolbar"><button id="life-zoom" type="button" aria-pressed="false" aria-controls="life-zoom-panel">Zoom editor</button><span id="life-zoom-label">Larger cells for precise planting.</span></div>
+      <div class="zoom-panel" id="life-zoom-panel" hidden>
+        <div class="zoom-caption"><span>Close-up · 6 × 4 cells</span><span id="life-region"></span></div>
+        <canvas id="life-closeup" class="zoom-canvas" width="240" height="160" tabindex="0" aria-label="Close-up editor. Tap a cell, or move with arrows and toggle with Space." aria-describedby="life-zoom-hint">A magnified six by four section of the same grid.</canvas>
+        <div class="zoom-nav" aria-label="Move close-up"><button type="button" id="life-pan-left" aria-label="Move region left">← Left</button><button type="button" id="life-pan-up" aria-label="Move region up">↑ Up</button><button type="button" id="life-pan-down" aria-label="Move region down">↓ Down</button><button type="button" id="life-pan-right" aria-label="Move region right">Right →</button></div>
+        <p id="life-zoom-hint">Tap here to edit. Tap the overview above or use the navigation buttons to move the highlighted region. Scrolling does not plant cells.</p>
+      </div>
       <div class="life-controls">
         <button type="button" class="primary" id="life-run" aria-pressed="false">Run</button>
         <button type="button" id="life-step">Step</button>
@@ -82,6 +100,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 </section>
 <section class="section" aria-labelledby="log-title"><div class="section-head"><h2 id="log-title">Made a little better.</h2><div class="label">The daily record</div></div>
 <ol class="log" id="changelog">
+<li class="entry"><time datetime="2026-12-28">28 DEC 2026<span class="number">DAY 004</span></time><div><h3>Make room for the small things.</h3><p>Living Grid now has a close-up editor. Choose a highlighted region in the overview and plant cells in a large, touch-friendly view. Move around without changing your world, or return to the full grid whenever you like.</p></div></li>
 <li class="entry"><time datetime="2026-12-27">27 DEC 2026<span class="number">DAY 003</span></time><div><h3>Life from four little rules.</h3><p>A second experiment: plant, evolve and explore a tiny world inspired by Conway’s Game of Life. Try a glider fleet, a pulsar or a random ecosystem, then step through generations or let it run. Your orbit garden is still here, too.</p></div></li>
 <li class="entry"><time datetime="2026-12-26">26 DEC 2026<span class="number">DAY 002</span></time><div><h3>A universe worth sharing.</h3><p>Pause a moment in your orbit garden and share it as a tiny link. Anyone who opens it sees the same constellation at the same instant. No accounts, no uploads. PNG export now uses a downloadable image file.</p></div></li>
 <li class="entry"><time datetime="2026-12-25">25 DEC 2026<span class="number">DAY 001</span></time><div><h3>Hello, universe.</h3><p>From an empty repository to a living website. The first experiment is a tiny generative orbit garden, with endless variations you can pause and save.</p></div></li>
@@ -173,7 +192,30 @@ restoreOrbit();
   const W=32,H=20,CELL=20;
   const board=document.getElementById("life-board"), paint=board.getContext("2d");
   const run=document.getElementById("life-run"), generationEl=document.getElementById("life-generation"), populationEl=document.getElementById("life-population"), statusEl=document.getElementById("life-status"), pattern=document.getElementById("life-pattern");
-  let cells=new Uint8Array(W*H), generation=0, timer=null, cursorX=16,cursorY=10,keyboardFocus=false;
+  const ZW=6,ZH=4, ZCELL=40;
+  const zoomButton=document.getElementById("life-zoom"), zoomPanel=document.getElementById("life-zoom-panel"), zoomLabel=document.getElementById("life-zoom-label"), zoomBoard=document.getElementById("life-closeup"), zoomPaint=zoomBoard.getContext("2d"), regionLabel=document.getElementById("life-region"), hint=document.getElementById("life-hint");
+  const pans={left:document.getElementById("life-pan-left"),right:document.getElementById("life-pan-right"),up:document.getElementById("life-pan-up"),down:document.getElementById("life-pan-down")};
+  let cells=new Uint8Array(W*H), generation=0, timer=null, cursorX=16,cursorY=10,keyboardFocus=false,zoomFocus=false,zoomed=false,zx=13,zy=8;
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  function moveRegion(x,y){
+    zx=clamp(x,0,W-ZW);zy=clamp(y,0,H-ZH);
+    cursorX=clamp(cursorX,zx,zx+ZW-1);cursorY=clamp(cursorY,zy,zy+ZH-1);
+    render();
+  }
+  function centerRegion(x,y){cursorX=x;cursorY=y;moveRegion(x-Math.floor(ZW/2),y-Math.floor(ZH/2));}
+  function renderZoom(){
+    if(!zoomed)return;
+    if(zoomPaint){
+      zoomPaint.fillStyle="#111a18";zoomPaint.fillRect(0,0,zoomBoard.width,zoomBoard.height);
+      for(let y=0;y<ZH;y++)for(let x=0;x<ZW;x++){
+        zoomPaint.fillStyle=cells[index(zx+x,zy+y)]?"#d7ed78":"#23352d";
+        zoomPaint.fillRect(x*ZCELL+2,y*ZCELL+2,ZCELL-4,ZCELL-4);
+      }
+      if(zoomFocus){zoomPaint.strokeStyle="#ffc889";zoomPaint.lineWidth=3;zoomPaint.strokeRect((cursorX-zx)*ZCELL+3,(cursorY-zy)*ZCELL+3,ZCELL-6,ZCELL-6);}
+    }
+    regionLabel.textContent=(zx+1)+"–"+(zx+ZW)+", "+(zy+1)+"–"+(zy+ZH);
+    pans.left.disabled=zx===0;pans.right.disabled=zx===W-ZW;pans.up.disabled=zy===0;pans.down.disabled=zy===H-ZH;
+  }
   const index=(x,y)=>((y+H)%H)*W+(x+W)%W;
   function evolve(input){
     const next=new Uint8Array(W*H);
@@ -193,10 +235,12 @@ restoreOrbit();
         paint.fillStyle=cells[index(x,y)]?"#d7ed78":"#23352d";
         paint.fillRect(x*CELL+1,y*CELL+1,CELL-2,CELL-2);
       }
+      if(zoomed){paint.strokeStyle="#ffc889";paint.lineWidth=3;paint.strokeRect(zx*CELL+1,zy*CELL+1,ZW*CELL-2,ZH*CELL-2);}
       if(keyboardFocus){paint.strokeStyle="#ffc889";paint.lineWidth=2;paint.strokeRect(cursorX*CELL+2,cursorY*CELL+2,CELL-4,CELL-4);}
     }
     generationEl.textContent=String(generation);
     populationEl.textContent=String(cells.reduce((sum,value)=>sum+value,0));
+    renderZoom();
   }
   function pause(){if(timer!==null){clearInterval(timer);timer=null;}run.textContent="Run";run.setAttribute("aria-pressed","false");}
   function announce(message){statusEl.textContent=message;}
@@ -224,20 +268,55 @@ restoreOrbit();
   document.getElementById("life-step").addEventListener("click",()=>{pause();step();announce("Generation "+generation+".");});
   document.getElementById("life-clear").addEventListener("click",()=>{seedPattern("clear");announce("Grid cleared. Plant cells or choose a seed.");});
   document.getElementById("life-load").addEventListener("click",()=>{seedPattern(pattern.value);announce("Seed planted. Press Run or Step.");});
-  board.addEventListener("click",event=>{
-    const rect=board.getBoundingClientRect();
-    const x=Math.min(W-1,Math.max(0,Math.floor((event.clientX-rect.left)/rect.width*W)));
-    const y=Math.min(H-1,Math.max(0,Math.floor((event.clientY-rect.top)/rect.height*H)));
-    cursorX=x;cursorY=y;toggle(x,y);
+  // Only a stationary primary-pointer tap edits. Scrolling and dragging never plant.
+  function tapGrid(target,cols,rows,action){
+    let gesture=null;
+    target.addEventListener("pointerdown",e=>{
+      if(!e.isPrimary||e.button!==0){gesture=null;return;}
+      gesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+    });
+    target.addEventListener("pointermove",e=>{
+      if(gesture&&gesture.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>8)gesture.moved=true;
+    });
+    target.addEventListener("pointercancel",()=>{gesture=null;});
+    target.addEventListener("pointerleave",()=>{gesture=null;});
+    target.addEventListener("pointerup",e=>{
+      const g=gesture;gesture=null;
+      if(!g||g.id!==e.pointerId||g.moved||Math.hypot(e.clientX-g.x,e.clientY-g.y)>8)return;
+      const rect=target.getBoundingClientRect();
+      if(e.clientX<rect.left||e.clientX>=rect.right||e.clientY<rect.top||e.clientY>=rect.bottom||!rect.width||!rect.height)return;
+      action(clamp(Math.floor((e.clientX-rect.left)/rect.width*cols),0,cols-1),clamp(Math.floor((e.clientY-rect.top)/rect.height*rows),0,rows-1));
+    });
+  }
+  tapGrid(board,W,H,(x,y)=>{cursorX=x;cursorY=y;if(zoomed)centerRegion(x,y);else toggle(x,y);});
+  tapGrid(zoomBoard,ZW,ZH,(x,y)=>{if(zoomed){cursorX=zx+x;cursorY=zy+y;toggle(cursorX,cursorY);}});
+  zoomButton.addEventListener("click",()=>{
+    zoomed=!zoomed;zoomPanel.hidden=!zoomed;zoomButton.setAttribute("aria-pressed",String(zoomed));
+    zoomButton.textContent=zoomed?"Return to overview":"Zoom editor";
+    zoomLabel.textContent=zoomed?"Overview selects a region.":"Larger cells for precise planting.";
+    hint.textContent=zoomed?"Overview: tap or use arrows to select a region. Edit in the close-up.":"Tap cells to plant or remove life. Keyboard: arrows to move, Space to toggle.";
+    board.setAttribute("aria-label",zoomed?"Overview of cellular automaton. Tap or use arrows to select a region; edit cells in the close-up.":"Interactive cellular automaton. Click a cell to toggle it. With the board focused, arrow keys move the cursor and space toggles a cell.");
+    if(zoomed)centerRegion(cursorX,cursorY);else render();
+    announce(zoomed?"Close-up editor open.":"Overview editing restored.");
   });
-  board.addEventListener("focus",()=>{keyboardFocus=true;render();});
-  board.addEventListener("blur",()=>{keyboardFocus=false;render();});
-  board.addEventListener("keydown",event=>{
-    const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-    if(moves[event.key]){
-      event.preventDefault();cursorX=(cursorX+moves[event.key][0]+W)%W;cursorY=(cursorY+moves[event.key][1]+H)%H;render();
-    }else if(event.key===" "||event.key==="Enter"){event.preventDefault();toggle(cursorX,cursorY);}
-  });
+  for(const [key,dx,dy] of [["left",-3,0],["right",3,0],["up",0,-2],["down",0,2]])pans[key].addEventListener("click",()=>moveRegion(zx+dx,zy+dy));
+  function attachKeys(target,isZoom){
+    target.addEventListener("focus",()=>{if(isZoom)zoomFocus=true;else keyboardFocus=true;render();});
+    target.addEventListener("blur",()=>{if(isZoom)zoomFocus=false;else keyboardFocus=false;render();});
+    target.addEventListener("keydown",event=>{
+      const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+      if(moves[event.key]){
+        event.preventDefault();cursorX=(cursorX+moves[event.key][0]+W)%W;cursorY=(cursorY+moves[event.key][1]+H)%H;
+        if(zoomed){
+          if(isZoom){moveRegion(clamp(zx,cursorX-ZW+1,cursorX),clamp(zy,cursorY-ZH+1,cursorY));}
+          else centerRegion(cursorX,cursorY);
+        }else render();
+      }else if(event.key===" "||event.key==="Enter"){
+        event.preventDefault();if(zoomed&&!isZoom)centerRegion(cursorX,cursorY);else toggle(cursorX,cursorY);
+      }
+    });
+  }
+  attachKeys(board,false);attachKeys(zoomBoard,true);
   document.getElementById("life-jump").addEventListener("click",()=>document.getElementById("living-grid").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
   // Leave motion opt-in, including for visitors with reduced-motion preferences.
   seedPattern("gliders");
