@@ -51,6 +51,26 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 .zoom-panel p{font-size:.77rem;color:var(--muted);margin-top:10px}
 @media(max-width:360px){.zoom-panel{padding:12px 10px}.zoom-nav button{font-size:.74rem}.brand{font-size:.85rem;gap:7px}header{gap:8px}.tag{white-space:normal;text-align:right}}
 @media(max-width:750px){.life-layout{grid-template-columns:1fr}.life-copy p{max-width:100%}.life-copy{padding:0}.life-layout .lab{max-width:none}}
+
+/* Experiment 03: a small daily logic puzzle */
+.experiment-links{display:flex;flex-wrap:wrap;gap:8px}
+.circuit-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,42px);align-items:start}
+.circuit-panel{padding:clamp(12px,3vw,24px);display:grid;gap:16px;justify-items:center}
+.circuit-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,360px);gap:clamp(4px,1vw,8px)}
+.circuit-cell{aspect-ratio:1;min-width:0;width:100%;padding:0;display:grid;place-items:center;border-radius:10px;background:#101a16;border:1px solid #526459;color:#72867a;touch-action:manipulation;font-size:clamp(1rem,4vw,1.65rem);line-height:1}
+.circuit-cell:hover{background:#293c2e}
+.circuit-cell[aria-pressed="true"]{background:#d7ed78;color:#203126;border-color:#d7ed78;box-shadow:inset 0 0 0 3px #b2c65d}
+.circuit-cell[data-hint="true"]{outline:3px dashed #ffbd8a;outline-offset:1px}
+.circuit-cell:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.circuit-cell[data-hint="true"]:focus-visible{outline:3px dashed #ffbd8a;box-shadow:0 0 0 2px #fff}
+.circuit-stats{width:min(100%,360px);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font:600 .78rem ui-monospace,monospace}
+.circuit-stats strong{color:var(--accent)}
+.circuit-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.circuit-controls button{min-height:44px}
+.circuit-controls button:disabled{opacity:.45;cursor:default;background:transparent}
+.circuit-status{color:var(--accent);font-size:.84rem;min-height:2.8em;max-width:36ch;text-align:center}
+.circuit-copy{padding:8px 0}.circuit-copy p{color:var(--muted);margin:0 0 14px;max-width:40ch}.circuit-copy strong{color:var(--paper)}.circuit-copy .label{color:var(--accent);margin-bottom:10px}
+@media(max-width:750px){.circuit-layout{grid-template-columns:1fr}.circuit-copy p{max-width:100%}.circuit-copy{padding:0}.circuit-layout .lab{max-width:none}}
 </style>
 </head>
 <body>
@@ -58,7 +78,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 <header><div class="brand"><span class="mark" aria-hidden="true">✳</span> Best Website</div><div class="tag"><span class="dot" aria-hidden="true"></span>Always in progress</div></header>
 <main>
 <section class="hero" aria-labelledby="headline">
-<div><div class="label">An open-ended internet experiment / 004</div><h1 id="headline">Better by <em>degrees.</em></h1><p class="lede">What if a website got a little more interesting every single day? This is a place for tiny inventions, unexpected discoveries, and the joy of making things.</p><p class="hero-note"><span class="rule"></span> Started on Christmas Day, 2026.</p><button class="experiment-jump" id="life-jump" type="button">Try the living grid <span aria-hidden="true">↓</span></button></div>
+<div><div class="label">An open-ended internet experiment / 005</div><h1 id="headline">Better by <em>degrees.</em></h1><p class="lede">What if a website got a little more interesting every single day? This is a place for tiny inventions, unexpected discoveries, and the joy of making things.</p><p class="hero-note"><span class="rule"></span> Started on Christmas Day, 2026.</p><div class="experiment-links"><button class="experiment-jump" id="life-jump" type="button">Try the living grid <span aria-hidden="true">↓</span></button><button class="experiment-jump" id="circuit-jump" type="button">Play today’s puzzle <span aria-hidden="true">↓</span></button></div></div>
 <div class="lab"><div class="lab-head"><span>Experiment 01 — Orbit garden</span><span aria-hidden="true">✦</span></div>
 <canvas id="garden" width="560" height="500" role="img" aria-label="A generative illustration of luminous elliptical orbits around a central star.">A luminous orbit illustration.</canvas>
 <div class="controls"><button type="button" class="primary" id="shuffle">New universe</button><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="save">Save PNG</button><button type="button" id="share">Share link</button><span id="seed" aria-live="polite">#1225</span></div>
@@ -98,8 +118,30 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
     </div>
   </div>
 </section>
+
+<section class="section" id="daily-circuit" aria-labelledby="circuit-title">
+  <div class="section-head"><h2 id="circuit-title">A little light goes a long way.</h2><div class="label">Experiment 03 — Daily circuit</div></div>
+  <div class="circuit-layout">
+    <div class="lab">
+      <div class="lab-head"><span>Daily circuit · Lights out</span><span id="circuit-date"></span></div>
+      <div class="circuit-panel">
+        <div class="circuit-stats" aria-live="polite"><span>Lights on <strong id="circuit-lights">0</strong>/25</span><span>Moves <strong id="circuit-moves">0</strong></span></div>
+        <div class="circuit-grid" id="circuit-grid" role="group" aria-label="Five by five lights-out puzzle" aria-describedby="circuit-help"></div>
+        <div class="circuit-controls"><button type="button" id="circuit-reset">Reset puzzle</button><button type="button" class="primary" id="circuit-hint">Give me a hint</button></div>
+        <p id="circuit-status" class="circuit-status" role="status"></p>
+      </div>
+    </div>
+    <div class="circuit-copy"><div class="label">One puzzle, every day</div>
+      <p>Turn every light off. Here's the catch: pressing a square flips that light and its neighbours above, below, left and right.</p>
+      <p><strong>Every board is solvable.</strong> The same puzzle appears for everyone on the same UTC date. A hint marks one move toward a solution, though not necessarily the shortest one.</p>
+      <p id="circuit-help">Tap a square to flip the cross. With a square focused, use arrow keys to move and Space or Enter to flip. Reset lets you try the same board again.</p>
+      <p>Can you find a route to darkness in fewer moves?</p>
+    </div>
+  </div>
+</section>
 <section class="section" aria-labelledby="log-title"><div class="section-head"><h2 id="log-title">Made a little better.</h2><div class="label">The daily record</div></div>
 <ol class="log" id="changelog">
+<li class="entry"><time datetime="2026-12-29">29 DEC 2026<span class="number">DAY 005</span></time><div><h3>Make a little darkness.</h3><p>A third experiment: a daily, solvable lights-out puzzle. Flip a square and its neighbours, find your way to darkness, or ask for a hint. Everyone gets the same board for the same UTC date.</p></div></li>
 <li class="entry"><time datetime="2026-12-28">28 DEC 2026<span class="number">DAY 004</span></time><div><h3>Make room for the small things.</h3><p>Living Grid now has a close-up editor. Choose a highlighted region in the overview and plant cells in a large, touch-friendly view. Move around without changing your world, or return to the full grid whenever you like.</p></div></li>
 <li class="entry"><time datetime="2026-12-27">27 DEC 2026<span class="number">DAY 003</span></time><div><h3>Life from four little rules.</h3><p>A second experiment: plant, evolve and explore a tiny world inspired by Conway’s Game of Life. Try a glider fleet, a pulsar or a random ecosystem, then step through generations or let it run. Your orbit garden is still here, too.</p></div></li>
 <li class="entry"><time datetime="2026-12-26">26 DEC 2026<span class="number">DAY 002</span></time><div><h3>A universe worth sharing.</h3><p>Pause a moment in your orbit garden and share it as a tiny link. Anyone who opens it sees the same constellation at the same instant. No accounts, no uploads. PNG export now uses a downloadable image file.</p></div></li>
@@ -320,6 +362,93 @@ restoreOrbit();
   document.getElementById("life-jump").addEventListener("click",()=>document.getElementById("living-grid").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
   // Leave motion opt-in, including for visitors with reduced-motion preferences.
   seedPattern("gliders");
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const N=5,S=N*N;
+  const grid=document.getElementById("circuit-grid"),lights=document.getElementById("circuit-lights"),movesText=document.getElementById("circuit-moves"),status=document.getElementById("circuit-status"),hintButton=document.getElementById("circuit-hint");
+  const today=new Date(),key=today.toISOString().slice(0,10);
+  document.getElementById("circuit-date").textContent=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(today)+" UTC";
+  function rngFrom(s){
+    let h=2166136261;
+    for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
+    return () => {h=(Math.imul(h,1664525)+1013904223)>>>0;return h/4294967296;};
+  }
+  function flip(board,i){
+    const x=i%N,y=Math.floor(i/N);
+    for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+      const a=x+dx,b=y+dy;if(a>=0&&a<N&&b>=0&&b<N)board[b*N+a]^=1;
+    }
+  }
+  function makePuzzle(date){
+    const random=rngFrom("daily-circuit-v1:"+date);
+    for(let attempt=0;attempt<32;attempt++){
+      const cells=Array.from({length:S},(_,i)=>i),board=Array(S).fill(0),remaining=Array(S).fill(0);
+      const count=6+Math.floor(random()*4);
+      for(let k=0;k<count;k++){
+        const j=k+Math.floor(random()*(S-k));[cells[k],cells[j]]=[cells[j],cells[k]];
+        remaining[cells[k]]=1;flip(board,cells[k]);
+      }
+      if(board.filter(Boolean).length>=6)return {board,remaining};
+    }
+    const board=Array(S).fill(0),remaining=Array(S).fill(0);
+    for(const i of [0,6,9,13,20,24]){remaining[i]=1;flip(board,i);}
+    return {board,remaining};
+  }
+  const initial=makePuzzle(key);
+  let board=[],remaining=[],moves=0,focusIndex=0,marked=-1,solved=false;
+  const cells=[];
+  function setFocus(i,focus=false){
+    focusIndex=i;
+    cells.forEach((b,j)=>{b.tabIndex=j===i?0:-1;});
+    if(focus)cells[i].focus();
+  }
+  function render(){
+    const count=board.filter(Boolean).length;
+    solved=count===0;
+    lights.textContent=String(count);movesText.textContent=String(moves);
+    cells.forEach((b,i)=>{
+      const on=Boolean(board[i]);
+      b.setAttribute("aria-pressed",String(on));
+      b.setAttribute("aria-label","Row "+(Math.floor(i/N)+1)+", column "+(i%N+1));
+      b.textContent=on?"●":"○";
+      b.dataset.hint=String(marked===i);
+    });
+    hintButton.disabled=solved;
+  }
+  function play(i){
+    if(solved){status.textContent="Already solved! Reset to play again.";return;}
+    flip(board,i);remaining[i]^=1;moves++;marked=-1;render();
+    status.textContent=solved?"All lights out! Solved in "+moves+" "+(moves===1?"move.":"moves."):"Flip another square to keep going.";
+  }
+  for(let i=0;i<S;i++){
+    const cell=document.createElement("button");
+    cell.type="button";cell.className="circuit-cell";
+    cell.addEventListener("focus",()=>setFocus(i));
+    cell.addEventListener("click",()=>{setFocus(i);play(i);});
+    cell.addEventListener("keydown",e=>{
+      const x=i%N,y=Math.floor(i/N),delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(!delta)return;
+      e.preventDefault();
+      const a=x+delta[0],b=y+delta[1];if(a>=0&&a<N&&b>=0&&b<N)setFocus(b*N+a,true);
+    });
+    grid.appendChild(cell);cells.push(cell);
+  }
+  function reset(){
+    board=initial.board.slice();remaining=initial.remaining.slice();moves=0;marked=-1;render();
+    status.textContent="Switch off all 25 lights.";
+  }
+  document.getElementById("circuit-reset").addEventListener("click",reset);
+  hintButton.addEventListener("click",()=>{
+    if(solved)return;
+    marked=remaining.findIndex(Boolean);render();
+    status.textContent="Try row "+(Math.floor(marked/N)+1)+", column "+(marked%N+1)+".";
+    setFocus(marked,true);
+  });
+  document.getElementById("circuit-jump").addEventListener("click",()=>document.getElementById("daily-circuit").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+  setFocus(0);reset();
 })();
 </script>
 </body>
