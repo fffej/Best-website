@@ -69,6 +69,14 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 .circuit-controls button{min-height:44px}
 .circuit-controls button:disabled{opacity:1;color:var(--muted);border-color:var(--line);cursor:default;background:transparent}
 .circuit-status{color:var(--accent);font-size:.84rem;min-height:2.8em;max-width:36ch;text-align:center}
+.circuit-record{width:min(100%,360px);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}
+.circuit-record h3{font-size:.88rem;margin:0;color:var(--paper)}
+.circuit-record p{margin:0;font-size:.78rem;color:var(--muted);line-height:1.5}
+.circuit-record strong{color:var(--accent)}
+.circuit-record ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.circuit-record li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--muted);font-size:.78rem;flex-wrap:wrap}
+.circuit-record li span:last-child{color:var(--paper)}
+.circuit-record button{justify-self:start;min-height:44px;font-size:.72rem}
 .circuit-copy{padding:8px 0}.circuit-copy p{color:var(--muted);margin:0 0 14px;max-width:40ch}.circuit-copy strong{color:var(--paper)}.circuit-copy .label{color:var(--accent);margin-bottom:10px}
 @media(max-width:750px){.circuit-layout{grid-template-columns:1fr}.circuit-copy p{max-width:100%}.circuit-copy{padding:0}.circuit-layout .lab{max-width:none}}
 </style>
@@ -78,7 +86,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 <header><div class="brand"><span class="mark" aria-hidden="true">✳</span> Best Website</div><div class="tag"><span class="dot" aria-hidden="true"></span>Always in progress</div></header>
 <main>
 <section class="hero" aria-labelledby="headline">
-<div><div class="label">An open-ended internet experiment / 005</div><h1 id="headline">Better by <em>degrees.</em></h1><p class="lede">What if a website got a little more interesting every single day? This is a place for tiny inventions, unexpected discoveries, and the joy of making things.</p><p class="hero-note"><span class="rule"></span> Started on Christmas Day, 2026.</p><div class="experiment-links"><button class="experiment-jump" id="life-jump" type="button">Try the living grid <span aria-hidden="true">↓</span></button><button class="experiment-jump" id="circuit-jump" type="button">Play today’s puzzle <span aria-hidden="true">↓</span></button></div></div>
+<div><div class="label">An open-ended internet experiment / 006</div><h1 id="headline">Better by <em>degrees.</em></h1><p class="lede">What if a website got a little more interesting every single day? This is a place for tiny inventions, unexpected discoveries, and the joy of making things.</p><p class="hero-note"><span class="rule"></span> Started on Christmas Day, 2026.</p><div class="experiment-links"><button class="experiment-jump" id="life-jump" type="button">Try the living grid <span aria-hidden="true">↓</span></button><button class="experiment-jump" id="circuit-jump" type="button">Play today’s puzzle <span aria-hidden="true">↓</span></button></div></div>
 <div class="lab"><div class="lab-head"><span>Experiment 01 — Orbit garden</span><span aria-hidden="true">✦</span></div>
 <canvas id="garden" width="560" height="500" role="img" aria-label="A generative illustration of luminous elliptical orbits around a central star.">A luminous orbit illustration.</canvas>
 <div class="controls"><button type="button" class="primary" id="shuffle">New universe</button><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="save">Save PNG</button><button type="button" id="share">Share link</button><span id="seed" aria-live="polite">#1225</span></div>
@@ -125,10 +133,17 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
     <div class="lab">
       <div class="lab-head"><span>Daily circuit · Lights out</span><span id="circuit-date"></span></div>
       <div class="circuit-panel">
-        <div class="circuit-stats" aria-live="polite"><span>Lights on <strong id="circuit-lights">0</strong>/25</span><span>Moves <strong id="circuit-moves">0</strong></span></div>
+        <div class="circuit-stats" aria-live="polite"><span>Lights on <strong id="circuit-lights">0</strong>/25</span><span>Moves <strong id="circuit-moves">0</strong></span><span>Hints <strong id="circuit-hints">0</strong></span></div>
         <div class="circuit-grid" id="circuit-grid" role="group" aria-label="Five by five lights-out puzzle" aria-describedby="circuit-help"></div>
         <div class="circuit-controls"><button type="button" id="circuit-reset">Reset puzzle</button><button type="button" class="primary" id="circuit-hint">Give me a hint</button></div>
         <p id="circuit-status" class="circuit-status" role="status"></p>
+        <div class="circuit-record" aria-labelledby="circuit-record-title">
+          <h3 id="circuit-record-title">Your puzzle journal</h3>
+          <p id="circuit-best" aria-live="polite">No completed attempts today.</p>
+          <p id="circuit-record-note">Best scores are saved in this browser, not sent anywhere.</p>
+          <ul id="circuit-history" aria-label="Recent completed puzzles"></ul>
+          <button type="button" id="circuit-forget" hidden>Forget saved scores</button>
+        </div>
       </div>
     </div>
     <div class="circuit-copy"><div class="label">One puzzle, every day</div>
@@ -141,6 +156,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 </section>
 <section class="section" aria-labelledby="log-title"><div class="section-head"><h2 id="log-title">Made a little better.</h2><div class="label">The daily record</div></div>
 <ol class="log" id="changelog">
+<li class="entry"><time datetime="2026-12-30">30 DEC 2026<span class="number">DAY 006</span></time><div><h3>Make each attempt count.</h3><p>The Daily Circuit now remembers your best scores for each day, with separate records for hinted and unassisted solves. Look back at recent completed puzzles and try to beat yourself. Your journal stays in this browser; nothing is uploaded.</p></div></li>
 <li class="entry"><time datetime="2026-12-29">29 DEC 2026<span class="number">DAY 005</span></time><div><h3>Make a little darkness.</h3><p>A third experiment: a daily, solvable lights-out puzzle. Flip a square and its neighbours, find your way to darkness, or ask for a hint. Everyone gets the same board for the same UTC date.</p></div></li>
 <li class="entry"><time datetime="2026-12-28">28 DEC 2026<span class="number">DAY 004</span></time><div><h3>Make room for the small things.</h3><p>Living Grid now has a close-up editor. Choose a highlighted region in the overview and plant cells in a large, touch-friendly view. Move around without changing your world, or return to the full grid whenever you like.</p></div></li>
 <li class="entry"><time datetime="2026-12-27">27 DEC 2026<span class="number">DAY 003</span></time><div><h3>Life from four little rules.</h3><p>A second experiment: plant, evolve and explore a tiny world inspired by Conway’s Game of Life. Try a glider fleet, a pulsar or a random ecosystem, then step through generations or let it run. Your orbit garden is still here, too.</p></div></li>
@@ -398,7 +414,59 @@ restoreOrbit();
     return {board,remaining};
   }
   const initial=makePuzzle(key);
-  let board=[],remaining=[],moves=0,focusIndex=0,marked=-1,solved=false;
+  const storageKey="best-website-circuit-journal-v1";
+  const bestEl=document.getElementById("circuit-best"),recordNote=document.getElementById("circuit-record-note"),historyEl=document.getElementById("circuit-history"),forget=document.getElementById("circuit-forget"),hintsText=document.getElementById("circuit-hints");
+  let records=Object.create(null),persistent=true;
+  // Validate records before displaying anything stored by the browser.
+  function loadRecords(){
+    try{
+      const data=JSON.parse(localStorage.getItem(storageKey)||"{}");
+      if(!data||typeof data!=="object"||Array.isArray(data))return;
+      const fresh=Object.create(null);
+      for(const date of Object.keys(data).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=key).sort().slice(-60)){
+        const entry=data[date],clean={};
+        if(!entry||typeof entry!=="object")continue;
+        for(const kind of ["unassisted","hinted"])if(Number.isSafeInteger(entry[kind])&&entry[kind]>0)clean[kind]=entry[kind];
+        if(Object.keys(clean).length)fresh[date]=clean;
+      }
+      records=fresh;
+    }catch{persistent=false;}
+  }
+  function describe(entry){
+    const score=n=>n+" "+(n===1?"move":"moves");
+    return [entry.unassisted&&score(entry.unassisted)+" · no hints",entry.hinted&&score(entry.hinted)+" · with hints"].filter(Boolean).join(" / ");
+  }
+  function showJournal(){
+    const current=records[key];
+    bestEl.textContent=current?"Today’s best: "+describe(current):"No completed attempts today.";
+    recordNote.textContent=persistent?"Best scores are saved in this browser, not sent anywhere.":"Browser storage is unavailable. Scores stay only for this visit.";
+    historyEl.textContent="";
+    for(const date of Object.keys(records).sort().reverse().slice(0,7)){
+      const row=document.createElement("li"),label=document.createElement("time"),value=document.createElement("span");
+      label.dateTime=date;label.textContent=date===key?"Today ("+date+")":date;value.textContent=describe(records[date]);row.append(label,value);historyEl.appendChild(row);
+    }
+    forget.hidden=Object.keys(records).length===0;
+  }
+  function recordSolve(){
+    if(persistent)loadRecords();
+    const entry=records[key]||(records[key]={}),kind=hintsUsed?"hinted":"unassisted";
+    const improved=!entry[kind]||moves<entry[kind];
+    if(improved)entry[kind]=moves;
+    for(const date of Object.keys(records).sort().slice(0,-60))delete records[date];
+    if(persistent)try{localStorage.setItem(storageKey,JSON.stringify(records));}catch{persistent=false;}
+    showJournal();
+    return improved;
+  }
+  forget.addEventListener("click",()=>{
+    try{localStorage.removeItem(storageKey);}catch{persistent=false;}
+    records=Object.create(null);showJournal();
+    // The current board and move count are deliberately left untouched.
+  });
+  loadRecords();showJournal();
+  window.addEventListener("storage",event=>{
+    if(persistent&&(event.key===storageKey||event.key===null)){loadRecords();showJournal();}
+  });
+  let board=[],remaining=[],moves=0,hintsUsed=0,focusIndex=0,marked=-1,solved=false;
   const cells=[];
   function setFocus(i,focus=false){
     focusIndex=i;
@@ -408,7 +476,7 @@ restoreOrbit();
   function render(){
     const count=board.filter(Boolean).length;
     solved=count===0;
-    lights.textContent=String(count);movesText.textContent=String(moves);
+    lights.textContent=String(count);movesText.textContent=String(moves);hintsText.textContent=String(hintsUsed);
     cells.forEach((b,i)=>{
       const on=Boolean(board[i]);
       b.setAttribute("aria-pressed",String(on));
@@ -421,7 +489,10 @@ restoreOrbit();
   function play(i){
     if(solved){status.textContent="Already solved! Reset to play again.";return;}
     flip(board,i);remaining[i]^=1;moves++;marked=-1;render();
-    status.textContent=solved?"All lights out! Solved in "+moves+" "+(moves===1?"move.":"moves."):"Flip another square to keep going.";
+    if(solved){
+      const improved=recordSolve();
+      status.textContent="All lights out! Solved in "+moves+" "+(moves===1?"move.":"moves.")+(improved?" A new daily best!":"");
+    }else status.textContent="Flip another square to keep going.";
   }
   for(let i=0;i<S;i++){
     const cell=document.createElement("button");
@@ -437,12 +508,13 @@ restoreOrbit();
     grid.appendChild(cell);cells.push(cell);
   }
   function reset(){
-    board=initial.board.slice();remaining=initial.remaining.slice();moves=0;marked=-1;render();
+    board=initial.board.slice();remaining=initial.remaining.slice();moves=0;hintsUsed=0;marked=-1;render();
     status.textContent="Switch off all 25 lights.";
   }
   document.getElementById("circuit-reset").addEventListener("click",reset);
   hintButton.addEventListener("click",()=>{
     if(solved)return;
+    if(marked===-1)hintsUsed++;
     marked=remaining.findIndex(Boolean);render();
     status.textContent="Try row "+(Math.floor(marked/N)+1)+", column "+(marked%N+1)+".";
     setFocus(marked,true);
