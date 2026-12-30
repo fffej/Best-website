@@ -1,0 +1,94 @@
+// Run with node --test tests/regression.cjs (no dependencies).
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const vm=require("node:vm");
+const fs=require("node:fs");
+const path=require("node:path");
+const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+function page(index,date="2026-12-30",data=new Map(),blocked=false){
+  const map=new Map(),events={},draw=new Proxy({}, {get:(_t,k)=>k==="createRadialGradient"?()=>({addColorStop(){}}):()=>{}});
+  function element(){
+    return {attrs:{},dataset:{},children:[],events:{},value:"",width:640,height:400,hidden:false,disabled:false,_text:"",
+      get textContent(){return this._text;},set textContent(v){this._text=String(v);this.children=[];},
+      setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]},
+      append(...args){this.children.push(...args)},appendChild(e){this.children.push(e);return e},
+      addEventListener(k,fn){(this.events[k]??=[]).push(fn)},emit(k,p={}){for(const fn of this.events[k]||[])fn({preventDefault(){},...p})},
+      focus(){this.emit("focus")},select(){},click(){this.emit("click")},remove(){},scrollIntoView(){},
+      getContext(){return draw},getBoundingClientRect(){return {left:0,top:0,right:640,bottom:400,width:640,height:400}}
+    };
+  }
+  const el=id=>{if(!map.has(id))map.set(id,element());return map.get(id)};
+  const loc={hash:"#orbit-v1=9c964a.250",href:"https://example.test/#orbit-v1=9c964a.250"};
+  const context={document:{getElementById:el,createElement:element,body:element()},window:{addEventListener(k,fn){events[k]=fn}},Date:class extends Date{constructor(...args){super(...(args.length?args:[date+"T12:00:00Z"]))}},
+    localStorage:{getItem(k){if(blocked)throw Error("blocked");return data.get(k)??null},setItem(k,v){if(blocked)throw Error("blocked");data.set(k,v)},removeItem(k){if(blocked)throw Error("blocked");data.delete(k)}},
+    matchMedia:()=>({matches:false}),location:loc,history:{replaceState(_s,_t,h){loc.hash=h}},
+    navigator:{},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setInterval:()=>1,clearInterval(){},setTimeout(){},console};
+  vm.createContext(context);vm.runInContext(scripts[index],context);
+  return {el,events,loc,data,context};
+}
+const journalKey="best-website-circuit-journal-v1";
+const grid=p=>p.el("circuit-grid").children;
+const board=p=>grid(p).map(b=>b.attrs["aria-pressed"]).join("");
+const number=(p,id)=>Number(p.el(id).textContent);
+function solve(p,hints=true){
+  const sequence=[];
+  while(number(p,"circuit-lights")>0){
+    p.el("circuit-hint").click();
+    const i=grid(p).findIndex(b=>b.dataset.hint==="true");
+    assert.ok(i>=0);
+    sequence.push(i);grid(p)[i].click();assert.ok(sequence.length<=25);
+  }
+  return sequence;
+}
+test("365 UTC dates produce deterministic, nontrivial, solvable puzzles",()=>{
+  const boards=new Set();
+  for(let day=0;day<365;day++){
+    const date=new Date(Date.UTC(2027,0,1+day)).toISOString().slice(0,10);
+    const p=page(2,date);const start=board(p);
+    assert.equal(start,board(page(2,date)));assert.ok(number(p,"circuit-lights")>=6);
+    boards.add(start);grid(p)[day%25].click();solve(p);assert.equal(number(p,"circuit-lights"),0);
+    assert.ok(p.el("circuit-hint").disabled);
+    p.el("circuit-reset").click();assert.equal(board(p),start);assert.equal(number(p,"circuit-hints"),0);
+  }
+  assert.ok(boards.size>=360);
+});
+test("hinted and unassisted best scores stay separate, only solves count, reset keeps journal",()=>{
+  const data=new Map(),p=page(2,"2026-12-30",data);
+  grid(p)[0].click();assert.equal(data.size,0);p.el("circuit-reset").click();
+  const seq=solve(p);assert.equal(number(p,"circuit-hints"),seq.length);
+  assert.equal(JSON.parse(data.get(journalKey))["2026-12-30"].hinted,seq.length);
+  p.el("circuit-reset").click();seq.forEach(i=>grid(p)[i].click());
+  assert.deepEqual(JSON.parse(data.get(journalKey))["2026-12-30"],{hinted:seq.length,unassisted:seq.length});
+  p.el("circuit-reset").click();grid(p)[(seq[0]+1)%25].click();grid(p)[(seq[0]+1)%25].click();seq.forEach(i=>grid(p)[i].click());
+  assert.equal(JSON.parse(data.get(journalKey))["2026-12-30"].unassisted,seq.length);
+  const next=page(2,"2026-12-31",data);
+  assert.match(next.el("circuit-best").textContent,/No completed/);
+  assert.equal(next.el("circuit-history").children.length,1);solve(next);
+  assert.equal(next.el("circuit-history").children.length,2);
+  next.el("circuit-forget").click();assert.equal(data.size,0);assert.equal(next.el("circuit-history").children.length,0);
+});
+test("storage failure falls back to visit-only journal; hints aren't counted twice before a move",()=>{
+  const p=page(2,"2026-12-30",new Map(),true);
+  p.el("circuit-hint").click();p.el("circuit-hint").click();assert.equal(number(p,"circuit-hints"),1);
+  solve(p);assert.match(p.el("circuit-record-note").textContent,/only for this visit/);
+  assert.match(p.el("circuit-best").textContent,/with hints/);assert.equal(p.data.size,0);
+});
+test("corrupted and implausible stored records are not rendered",()=>{
+  const data=new Map([[journalKey,JSON.stringify({"2026-12-29":{hinted:-1,unassisted:"<b>"}, "2026-12-28":{unassisted:7}, "2030-01-01":{unassisted:1}})]]);
+  const p=page(2,"2026-12-30",data);
+  assert.equal(p.el("circuit-history").children.length,1);
+  assert.equal(p.el("circuit-history").children[0].children[0].dateTime,"2026-12-28");
+});
+test("Orbit v1 restores seed and paused exact moment",()=>{
+  const p=page(0);assert.equal(p.el("seed").textContent,"#9C964A");assert.equal(p.el("pause").attrs["aria-pressed"],"true");
+  assert.equal(vm.runInContext("phase",p.context),.25);
+  assert.equal(vm.runInContext("orbitHash(phase)",p.context),"#orbit-v1=9c964a.250");
+});
+test("Living Grid pulsar period three, zoom pan does not mutate cells",()=>{
+  const p=page(1);p.el("life-pattern").value="pulsar";p.el("life-load").click();
+  assert.equal(number(p,"life-population"),48);for(const n of [56,72,48]){p.el("life-step").click();assert.equal(number(p,"life-population"),n)}
+  p.el("life-zoom").click();p.el("life-pan-left").click();assert.equal(number(p,"life-population"),48);
+  p.el("life-clear").click();p.el("life-closeup").emit("keydown",{key:" "});
+  assert.equal(number(p,"life-population"),1);p.el("life-pan-right").click();assert.equal(number(p,"life-population"),1);
+});
