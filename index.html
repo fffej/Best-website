@@ -79,6 +79,32 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 .circuit-record button{justify-self:start;min-height:44px;font-size:.72rem}
 .circuit-copy{padding:8px 0}.circuit-copy p{color:var(--muted);margin:0 0 14px;max-width:40ch}.circuit-copy strong{color:var(--paper)}.circuit-copy .label{color:var(--accent);margin-bottom:10px}
 @media(max-width:750px){.circuit-layout{grid-template-columns:1fr}.circuit-copy p{max-width:100%}.circuit-copy{padding:0}.circuit-layout .lab{max-width:none}}
+
+/* Experiment 04: a map of the edge of chaos */
+.chaos-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:start}
+.chaos-panel{padding:clamp(12px,2.6vw,22px);display:grid;gap:16px}
+.chaos-chart{margin:0;min-width:0}
+.chaos-chart canvas{background:#101b17;border:1px solid var(--line);border-radius:8px}
+#chaos-map{aspect-ratio:2.25}#chaos-series{aspect-ratio:2.8}
+.chaos-chart figcaption{color:var(--muted);font-size:.76rem;margin-top:5px}
+.chaos-axis{display:flex;justify-content:space-between;color:var(--muted);font:600 .72rem ui-monospace,monospace;padding-top:3px}
+.chaos-slider{display:grid;gap:8px;color:var(--paper);font-size:.87rem}
+.chaos-slider label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.chaos-slider output{color:var(--accent);font:700 1.12rem ui-monospace,monospace}
+.chaos-slider input{width:100%;height:32px;margin:0;accent-color:var(--accent);cursor:pointer}
+.chaos-slider input:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:5px}
+.chaos-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.chaos-presets button{min-height:44px;padding:9px 6px;font-size:.78rem}
+.chaos-presets button[aria-pressed="true"]{background:var(--accent);color:#172216;border-color:var(--accent)}
+.chaos-result{padding:12px;border:1px solid var(--line);border-radius:8px;color:var(--accent);font-weight:600;font-size:.84rem}
+.chaos-copy p{color:var(--muted);margin:0 0 14px;max-width:43ch}.chaos-copy strong{color:var(--paper)}
+.chaos-copy code{display:block;width:fit-content;background:#152019;color:var(--accent);padding:10px 13px;border:1px solid var(--line);border-radius:8px;margin-bottom:14px;font-size:clamp(.79rem,2.5vw,1rem)}
+.chaos-copy .label{color:var(--accent);margin:8px 0 10px}
+.chaos-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.76rem}
+.chaos-legend span::before{content:"";display:inline-block;width:13px;height:3px;vertical-align:middle;margin-right:6px;background:#d7ed78}
+.chaos-legend span+span::before{background:#ffbd8a}
+@media(max-width:750px){.chaos-layout{grid-template-columns:1fr}.chaos-layout .lab{max-width:none}.chaos-copy p{max-width:100%}}
+
 </style>
 </head>
 <body>
@@ -86,7 +112,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
 <header><div class="brand"><span class="mark" aria-hidden="true">✳</span> Best Website</div><div class="tag"><span class="dot" aria-hidden="true"></span>Always in progress</div></header>
 <main>
 <section class="hero" aria-labelledby="headline">
-<div><div class="label">An open-ended internet experiment / 006</div><h1 id="headline">Better by <em>degrees.</em></h1><p class="lede">What if a website got a little more interesting every single day? This is a place for tiny inventions, unexpected discoveries, and the joy of making things.</p><p class="hero-note"><span class="rule"></span> Started on Christmas Day, 2026.</p><div class="experiment-links"><button class="experiment-jump" id="life-jump" type="button">Try the living grid <span aria-hidden="true">↓</span></button><button class="experiment-jump" id="circuit-jump" type="button">Play today’s puzzle <span aria-hidden="true">↓</span></button></div></div>
+<div><div class="label">An open-ended internet experiment / 007</div><h1 id="headline">Better by <em>degrees.</em></h1><p class="lede">What if a website got a little more interesting every single day? This is a place for tiny inventions, unexpected discoveries, and the joy of making things.</p><p class="hero-note"><span class="rule"></span> Started on Christmas Day, 2026.</p><div class="experiment-links"><button class="experiment-jump" id="life-jump" type="button">Try the living grid <span aria-hidden="true">↓</span></button><button class="experiment-jump" id="circuit-jump" type="button">Play today’s puzzle <span aria-hidden="true">↓</span></button><button class="experiment-jump" id="chaos-jump" type="button">Explore chaos <span aria-hidden="true">↓</span></button></div></div>
 <div class="lab"><div class="lab-head"><span>Experiment 01 — Orbit garden</span><span aria-hidden="true">✦</span></div>
 <canvas id="garden" width="560" height="500" role="img" aria-label="A generative illustration of luminous elliptical orbits around a central star.">A luminous orbit illustration.</canvas>
 <div class="controls"><button type="button" class="primary" id="shuffle">New universe</button><button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="save">Save PNG</button><button type="button" id="share">Share link</button><span id="seed" aria-live="polite">#1225</span></div>
@@ -154,8 +180,45 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify
     </div>
   </div>
 </section>
+
+<section class="section" id="edge-of-chaos" aria-labelledby="chaos-title">
+  <div class="section-head"><h2 id="chaos-title">Order, then almost anything.</h2><div class="label">Experiment 04 — Edge of chaos</div></div>
+  <div class="chaos-layout">
+    <div class="lab">
+      <div class="lab-head"><span>The logistic map</span><span aria-hidden="true">≈</span></div>
+      <div class="chaos-panel">
+        <figure class="chaos-chart">
+          <canvas id="chaos-map" width="720" height="320" role="img" aria-label="Bifurcation diagram from growth rate 2.5 to 4. Branches split from one stable value into repeated cycles and irregular bands. The amber line marks the selected rate.">A diagram of the logistic map.</canvas>
+          <div class="chaos-axis" aria-hidden="true"><span>2.5</span><span>3.0</span><span>3.5</span><span>4.0</span></div>
+          <figcaption>One column per growth rate; dots show values after 400 steps. Top = 1, bottom = 0.</figcaption>
+        </figure>
+        <div class="chaos-slider"><label for="chaos-rate">Growth rate <output id="chaos-value" for="chaos-rate">3.500</output></label><input id="chaos-rate" type="range" min="2.5" max="4" step="0.001" value="3.5" aria-describedby="chaos-result"></div>
+        <div class="chaos-presets" role="group" aria-label="Example growth rates">
+          <button id="chaos-stable" type="button" aria-pressed="false">Settle · 2.8</button>
+          <button id="chaos-two" type="button" aria-pressed="false">Split · 3.2</button>
+          <button id="chaos-four" type="button" aria-pressed="true">Split again · 3.5</button>
+          <button id="chaos-wild" type="button" aria-pressed="false">Wander · 3.9</button>
+        </div>
+        <figure class="chaos-chart">
+          <canvas id="chaos-series" width="720" height="258" role="img" aria-label="Two population trajectories over 60 steps. One starts at 0.3700 and one at 0.3701.">Two nearly identical starts.</canvas>
+          <div class="chaos-axis" aria-hidden="true"><span>Step 0</span><span>30</span><span>60</span></div>
+          <div class="chaos-legend"><span>Start 0.3700</span><span>Start 0.3701 (dashed)</span></div>
+        </figure>
+        <p id="chaos-result" class="chaos-result" role="status">Calculating the pattern…</p>
+      </div>
+    </div>
+    <div class="chaos-copy"><div class="label">One equation, many futures</div>
+      <p>A very simple population model can go from calm to impossibly intricate as you turn up one number.</p>
+      <code>x(next) = r × x × (1 − x)</code>
+      <p><strong>Move the slider.</strong> Follow the branching green diagram: one stable value splits into two, then four and eventually broad bands of irregular behaviour. There are even pockets of order inside the chaos.</p>
+      <p>The second graph starts two populations only 0.0001 apart. At some growth rates the lines settle together; at others they diverge, even though they obey the exact same rule.</p>
+      <p>Try the four starting points, then hunt for a regular pattern at an in-between rate. The pattern readout samples the last 32 values after 800 steps; approximate repetition is not a proof of long-term behaviour.</p>
+    </div>
+  </div>
+</section>
 <section class="section" aria-labelledby="log-title"><div class="section-head"><h2 id="log-title">Made a little better.</h2><div class="label">The daily record</div></div>
 <ol class="log" id="changelog">
+<li class="entry"><time datetime="2026-12-31">31 DEC 2026<span class="number">DAY 007</span></time><div><h3>Find order inside the chaos.</h3><p>A fourth experiment: explore the logistic map with a growth-rate slider, bifurcation diagram and two almost-identical populations. See one simple rule create stability, cycles and surprisingly different futures.</p></div></li>
 <li class="entry"><time datetime="2026-12-30">30 DEC 2026<span class="number">DAY 006</span></time><div><h3>Make each attempt count.</h3><p>The Daily Circuit now remembers your best scores for each day, with separate records for hinted and unassisted solves. Look back at recent completed puzzles and try to beat yourself. Your journal stays in this browser; nothing is uploaded.</p></div></li>
 <li class="entry"><time datetime="2026-12-29">29 DEC 2026<span class="number">DAY 005</span></time><div><h3>Make a little darkness.</h3><p>A third experiment: a daily, solvable lights-out puzzle. Flip a square and its neighbours, find your way to darkness, or ask for a hint. Everyone gets the same board for the same UTC date.</p></div></li>
 <li class="entry"><time datetime="2026-12-28">28 DEC 2026<span class="number">DAY 004</span></time><div><h3>Make room for the small things.</h3><p>Living Grid now has a close-up editor. Choose a highlighted region in the overview and plant cells in a large, touch-friendly view. Move around without changing your world, or return to the full grid whenever you like.</p></div></li>
@@ -521,6 +584,75 @@ restoreOrbit();
   });
   document.getElementById("circuit-jump").addEventListener("click",()=>document.getElementById("daily-circuit").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
   setFocus(0);reset();
+})();
+</script>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id),map=$("chaos-map"),series=$("chaos-series"),
+  rate=$("chaos-rate"),value=$("chaos-value"),result=$("chaos-result"),presets=[["chaos-stable",2.8],["chaos-two",3.2],["chaos-four",3.5],["chaos-wild",3.9]];
+const min=2.5,max=4,seed=.37;
+const step=(x,r)=>r*x*(1-x);
+function trajectory(r,start,steps){
+  const values=[start];for(let i=0;i<steps;i++)values.push(step(values[values.length-1],r));return values;
+}
+function classify(r){
+  const recent=trajectory(r,seed,832).slice(-32);
+  for(let p=1;p<=8;p++){
+    if(recent.slice(p).every((x,i)=>Math.abs(x-recent[i])<.00001))return p;
+  }
+  return 0;
+}
+const staticMap=document.createElement("canvas");staticMap.width=map.width;staticMap.height=map.height;
+function chartBackground(ctx,w,h){
+  ctx.fillStyle="#101b17";ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle="#293b32";ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,h*i/4);ctx.lineTo(w,h*i/4);ctx.stroke();}
+}
+function paintStatic(){
+  const c=staticMap.getContext("2d");if(!c)return;
+  const w=staticMap.width,h=staticMap.height;
+  chartBackground(c,w,h);c.fillStyle="#b4d876";c.globalAlpha=.45;
+  for(let col=0;col<w;col+=2){
+    const r=min+(max-min)*col/(w-2),points=trajectory(r,seed,464).slice(-64);
+    for(const x of points)c.fillRect(col,Math.min(h-1,Math.max(0,(1-x)*h)),2,1.3);
+  }
+  c.globalAlpha=1;
+}
+function paintMap(r){
+  const c=map.getContext("2d");if(!c)return;
+  c.drawImage(staticMap,0,0);c.strokeStyle="#ffbd8a";c.lineWidth=2;
+  const x=Math.min(map.width-1,Math.max(1,(r-min)/(max-min)*map.width));
+  c.beginPath();c.moveTo(x,0);c.lineTo(x,map.height);c.stroke();
+}
+function paintSeries(r){
+  const c=series.getContext("2d");if(!c)return;
+  const w=series.width,h=series.height,pad=5;
+  chartBackground(c,w,h);
+  const lines=[[trajectory(r,seed,60),"#d7ed78",[]],[trajectory(r,seed+.0001,60),"#ffbd8a",[6,4]]];
+  for(const [points,colour,dash] of lines){
+    c.strokeStyle=colour;c.lineWidth=2;c.setLineDash(dash);c.beginPath();
+    for(let i=0;i<points.length;i++){const x=pad+i*(w-2*pad)/60,y=pad+(1-points[i])*(h-2*pad);
+      if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}
+    c.stroke();
+  }
+  c.setLineDash([]);
+}
+function setRate(input){
+  const n=Number(input),r=Math.max(min,Math.min(max,Number.isFinite(n)?n:3.5));
+  rate.value=r.toFixed(3);value.textContent=r.toFixed(3);
+  for(const [id,example] of presets)$(id).setAttribute("aria-pressed",String(Math.abs(r-example)<.0001));
+  const period=classify(r);
+  result.textContent=period===1?"Sample settles to one value.":period?"Sample repeats approximately every "+period+" steps.":"No repeating pattern of 1–8 steps detected in this sample.";
+  map.setAttribute("aria-label","Bifurcation diagram. Selected growth rate "+r.toFixed(3)+". "+result.textContent);
+  paintMap(r);paintSeries(r);
+}
+paintStatic();
+rate.addEventListener("input",()=>setRate(rate.value));
+for(const [id,r] of presets)$(id).addEventListener("click",()=>setRate(r));
+$("chaos-jump").addEventListener("click",()=>$("edge-of-chaos").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+setRate(3.5);
 })();
 </script>
 </body>

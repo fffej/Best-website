@@ -92,3 +92,23 @@ test("Living Grid pulsar period three, zoom pan does not mutate cells",()=>{
   p.el("life-clear").click();p.el("life-closeup").emit("keydown",{key:" "});
   assert.equal(number(p,"life-population"),1);p.el("life-pan-right").click();assert.equal(number(p,"life-population"),1);
 });
+
+
+test("Edge of Chaos presets, range input, and approximate period readout",()=>{
+  const p=page(3);
+  assert.equal(p.el("chaos-value").textContent,"3.500");
+  assert.match(p.el("chaos-result").textContent,/every 4 steps/);
+  for(const [id,label,pattern] of [["chaos-stable","2.800",/settles to one/],["chaos-two","3.200",/every 2 steps/],["chaos-four","3.500",/every 4 steps/],["chaos-wild","3.900",/No repeating pattern/]]){
+    p.el(id).click();assert.equal(p.el("chaos-value").textContent,label);
+    assert.match(p.el("chaos-result").textContent,pattern);
+    assert.equal(p.el(id).attrs["aria-pressed"],"true");
+    assert.equal(["chaos-stable","chaos-two","chaos-four","chaos-wild"].filter(k=>p.el(k).attrs["aria-pressed"]==="true").length,1);
+    assert.match(p.el("chaos-map").attrs["aria-label"],new RegExp(label));
+  }
+  p.el("chaos-rate").value="3.831";p.el("chaos-rate").emit("input");
+  assert.equal(p.el("chaos-value").textContent,"3.831");
+  assert.match(p.el("chaos-result").textContent,/every 3 steps/);
+  p.el("chaos-rate").value="99";p.el("chaos-rate").emit("input");assert.equal(p.el("chaos-value").textContent,"4.000");
+  p.el("chaos-rate").value="invalid";p.el("chaos-rate").emit("input");assert.equal(p.el("chaos-value").textContent,"3.500");
+  assert.equal(p.loc.hash,"#orbit-v1=9c964a.250");p.el("chaos-jump").click();assert.equal(p.loc.hash,"#orbit-v1=9c964a.250");
+});
