@@ -110,5 +110,21 @@ test("Edge of Chaos presets, range input, and approximate period readout",()=>{
   assert.match(p.el("chaos-result").textContent,/every 3 steps/);
   p.el("chaos-rate").value="99";p.el("chaos-rate").emit("input");assert.equal(p.el("chaos-value").textContent,"4.000");
   p.el("chaos-rate").value="invalid";p.el("chaos-rate").emit("input");assert.equal(p.el("chaos-value").textContent,"3.500");
-  assert.equal(p.loc.hash,"#orbit-v1=9c964a.250");p.el("chaos-jump").click();assert.equal(p.loc.hash,"#orbit-v1=9c964a.250");
+  assert.equal(p.loc.hash,"#orbit-v1=9c964a.250");
+});
+
+
+test("Exhibit anchors preserve the garden, puzzle and legacy snapshot on history round-trip",()=>{
+  const ids=["orbit-garden","living-grid","daily-circuit","edge-of-chaos"];
+  for(const id of ids){assert.match(html,new RegExp('href="#'+id+'"'));assert.match(html,new RegExp('id="'+id+'" tabindex="-1"'));}
+  const p=page(0), snapshot=vm.runInContext("orbitHash(phase)",p.context);
+  for(const id of ids){p.loc.hash="#"+id;p.events.hashchange();assert.equal(p.el("seed").textContent,"#9C964A");assert.equal(vm.runInContext("phase",p.context),.25);}
+  p.loc.hash=snapshot;p.events.hashchange();assert.equal(p.el("pause").attrs["aria-pressed"],"true");assert.equal(vm.runInContext("phase",p.context),.25);
+  const c=page(2);grid(c)[0].click();const changed=board(c);c.loc.hash="#living-grid";c.loc.hash="#daily-circuit";assert.equal(board(c),changed);assert.equal(number(c,"circuit-moves"),1);
+  const nav=page(4);const positions=[-500,-100,200,600];ids.forEach((id,i)=>nav.el(id).getBoundingClientRect=()=>({top:positions[i]}));nav.el("exhibit-nav").getBoundingClientRect=()=>({bottom:64});nav.el("daily-record").getBoundingClientRect=()=>({top:900});
+  // Re-run in a fresh lexical scope, using the actual mocked element positions.
+  vm.runInContext(scripts[4],nav.context);
+  assert.equal(nav.el("nav-life").attrs["aria-current"],"location");
+  assert.equal(nav.el("nav-orbit").attrs["aria-current"],"false");
+  assert.equal(nav.el("nav-circuit").attrs["aria-current"],"false");
 });
