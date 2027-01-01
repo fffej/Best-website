@@ -119,7 +119,8 @@ test("Exhibit anchors preserve the garden, puzzle and legacy snapshot on history
   for(const id of ids){assert.match(html,new RegExp('href="#'+id+'"'));assert.match(html,new RegExp('id="'+id+'" tabindex="-1"'));}
   const p=page(0), snapshot=vm.runInContext("orbitHash(phase)",p.context);
   for(const id of ids){p.loc.hash="#"+id;p.events.hashchange();assert.equal(p.el("seed").textContent,"#9C964A");assert.equal(vm.runInContext("phase",p.context),.25);}
-  p.loc.hash=snapshot;p.events.hashchange();assert.equal(p.el("pause").attrs["aria-pressed"],"true");assert.equal(vm.runInContext("phase",p.context),.25);
+  let returned=0;p.el("orbit-garden").scrollIntoView=()=>returned++;
+  p.loc.hash=snapshot;p.events.hashchange();assert.equal(returned,1);assert.equal(p.el("pause").attrs["aria-pressed"],"true");assert.equal(vm.runInContext("phase",p.context),.25);
   const c=page(2);grid(c)[0].click();const changed=board(c);c.loc.hash="#living-grid";c.loc.hash="#daily-circuit";assert.equal(board(c),changed);assert.equal(number(c,"circuit-moves"),1);
   const nav=page(4);const positions=[-500,-100,200,600];ids.forEach((id,i)=>nav.el(id).getBoundingClientRect=()=>({top:positions[i]}));nav.el("exhibit-nav").getBoundingClientRect=()=>({bottom:64});nav.el("daily-record").getBoundingClientRect=()=>({top:900});
   // Re-run in a fresh lexical scope, using the actual mocked element positions.
@@ -127,4 +128,6 @@ test("Exhibit anchors preserve the garden, puzzle and legacy snapshot on history
   assert.equal(nav.el("nav-life").attrs["aria-current"],"location");
   assert.equal(nav.el("nav-orbit").attrs["aria-current"],"false");
   assert.equal(nav.el("nav-circuit").attrs["aria-current"],"false");
+  nav.context.window.innerHeight=936;vm.runInContext(scripts[4],nav.context);
+  assert.equal(nav.el("nav-circuit").attrs["aria-current"],"location");
 });

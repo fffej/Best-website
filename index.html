@@ -322,7 +322,11 @@ document.getElementById("save").addEventListener("click",()=>{
     catch{fallback();}
   },"image/png");}catch{fallback();}
 });
-window.addEventListener("hashchange",()=>{if(parseOrbit(location.hash))restoreOrbit();});
+window.addEventListener("hashchange",()=>{
+  if(!parseOrbit(location.hash))return;
+  restoreOrbit();
+  document.getElementById("orbit-garden").scrollIntoView({block:"start",behavior:"auto"});
+});
 restoreOrbit();
 </script>
 
@@ -682,7 +686,8 @@ setRate(3.5);
   // The highlight follows the viewport; only native links change browsing history.
   function updateCurrent(){
     const bounds=nav.getBoundingClientRect();
-    const threshold=Math.max(0,bounds.bottom)+32;
+    const top=Math.max(0,bounds.bottom);
+    const threshold=top+Math.max(32,((window.innerHeight||0)-top)*.35);
     let current=0;
     for(let i=0;i<sections.length;i++)if(sections[i].getBoundingClientRect().top<=threshold)current=i;
     if(record.getBoundingClientRect().top<=threshold)current=-1;
