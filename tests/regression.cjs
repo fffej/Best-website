@@ -115,14 +115,14 @@ test("Edge of Chaos presets, range input, and approximate period readout",()=>{
 
 
 test("Exhibit anchors preserve the garden, puzzle and legacy snapshot on history round-trip",()=>{
-  const ids=["orbit-garden","living-grid","daily-circuit","edge-of-chaos"];
+  const ids=["orbit-garden","living-grid","daily-circuit","edge-of-chaos","route-race"];
   for(const id of ids){assert.match(html,new RegExp('href="#'+id+'"'));assert.match(html,new RegExp('id="'+id+'" tabindex="-1"'));}
   const p=page(0), snapshot=vm.runInContext("orbitHash(phase)",p.context);
   for(const id of ids){p.loc.hash="#"+id;p.events.hashchange();assert.equal(p.el("seed").textContent,"#9C964A");assert.equal(vm.runInContext("phase",p.context),.25);}
   let returned=0;p.el("orbit-garden").scrollIntoView=()=>returned++;
   p.loc.hash=snapshot;p.events.hashchange();assert.equal(returned,1);assert.equal(p.el("pause").attrs["aria-pressed"],"true");assert.equal(vm.runInContext("phase",p.context),.25);
   const c=page(2);grid(c)[0].click();const changed=board(c);c.loc.hash="#living-grid";c.loc.hash="#daily-circuit";assert.equal(board(c),changed);assert.equal(number(c,"circuit-moves"),1);
-  const nav=page(4);const positions=[-500,-100,200,600];ids.forEach((id,i)=>nav.el(id).getBoundingClientRect=()=>({top:positions[i]}));nav.el("exhibit-nav").getBoundingClientRect=()=>({bottom:64});nav.el("daily-record").getBoundingClientRect=()=>({top:900});
+  const nav=page(4);const positions=[-500,-100,200,600,800];ids.forEach((id,i)=>nav.el(id).getBoundingClientRect=()=>({top:positions[i]}));nav.el("exhibit-nav").getBoundingClientRect=()=>({bottom:64});nav.el("daily-record").getBoundingClientRect=()=>({top:900});
   // Re-run in a fresh lexical scope, using the actual mocked element positions.
   vm.runInContext(scripts[4],nav.context);
   assert.equal(nav.el("nav-life").attrs["aria-current"],"location");
@@ -130,4 +130,56 @@ test("Exhibit anchors preserve the garden, puzzle and legacy snapshot on history
   assert.equal(nav.el("nav-circuit").attrs["aria-current"],"false");
   nav.context.window.innerHeight=936;vm.runInContext(scripts[4],nav.context);
   assert.equal(nav.el("nav-circuit").attrs["aria-current"],"location");
+});
+
+const routeGrid=p=>p.el("route-bfs-grid").children;
+const routeWalls=p=>routeGrid(p).map(c=>c.attrs["aria-pressed"]==="true");
+function shortest(walls){
+  const queue=[[0,0]],seen=new Set([0]);
+  while(queue.length){
+    const [i,d]=queue.shift();
+    if(i===35)return d;
+    for(const j of [i%6<5?i+1:-1,i%6>0?i-1:-1,i<30?i+6:-1,i>=6?i-6:-1]){
+      if(j>=0&&!walls[j]&&!seen.has(j)){seen.add(j);queue.push([j,d+1]);}
+    }
+  }
+  return null;
+}
+function finishRace(p){
+  let steps=0;while(!p.el("route-step").disabled){p.el("route-step").click();assert.ok(++steps<=36)}
+  const length=shortest(routeWalls(p));
+  for(const id of ["bfs","astar"]){
+    const len=p.el("route-"+id+"-length").textContent;
+    assert.equal(len,length===null?"None":String(length));
+    const cells=p.el("route-"+id+"-grid").children;
+    if(length!==null)assert.equal(cells.filter(c=>c.dataset.path==="true").length,length+1);
+    assert.ok(number(p,"route-"+id+"-expanded")<=36);
+  }
+  return length;
+}
+test("route race: 100 reproducible mazes, both searches match independent shortest path",()=>{
+  const p=page(5),q=page(5);
+  assert.equal(routeGrid(p).length,36);
+  for(let i=0;i<100;i++){
+    assert.deepEqual(routeWalls(p),routeWalls(q));
+    assert.ok(finishRace(p)!==null);
+    const walls=routeWalls(p);
+    p.el("route-reset").click();assert.deepEqual(routeWalls(p),walls);
+    assert.equal(number(p,"route-bfs-expanded"),0);
+    p.el("route-new").click();q.el("route-new").click();
+  }
+});
+test("route race: wall edits, protected endpoints, unreachable maze, keyboard and run/pause",()=>{
+  const p=page(5);p.el("route-clear").click();assert.ok(routeWalls(p).every(w=>!w));
+  assert.equal(finishRace(p),10);
+  assert.ok(number(p,"route-astar-expanded")<number(p,"route-bfs-expanded"));
+  const g=routeGrid(p);g[0].click();g[35].click();assert.ok(routeWalls(p).every(w=>!w));
+  g[34].click();g[29].click();
+  assert.equal(number(p,"route-bfs-expanded"),0);
+  assert.equal(finishRace(p),null);assert.match(p.el("route-result").textContent,/No route exists/);
+  g[29].click();assert.equal(finishRace(p),10);
+  p.el("route-reset").click();g[0].focus();g[0].emit("keydown",{key:"ArrowRight"});assert.equal(g[1].tabIndex,0);
+  p.el("route-run").click();assert.equal(p.el("route-run").attrs["aria-pressed"],"true");assert.equal(number(p,"route-bfs-expanded"),1);
+  p.el("route-run").click();assert.equal(p.el("route-run").attrs["aria-pressed"],"false");assert.equal(finishRace(p),10);
+  assert.equal(p.loc.hash,"#orbit-v1=9c964a.250");
 });
